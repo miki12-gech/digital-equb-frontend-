@@ -6,6 +6,15 @@ import api from "@/lib/axios";
 import { User, Mail, Phone, Lock, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+// TypeScript ስህተቱን ለመከላከል የ Props አይነትን እዚህ እንገልጻለን
+interface InputGroupProps {
+  icon: React.ReactNode;
+  type?: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
     firstName: "",
@@ -50,13 +59,13 @@ export default function RegisterPage() {
               icon={<User size={18} />} 
               placeholder="ስም" 
               value={formData.firstName} 
-              onChange={(v) => setFormData({...formData, firstName: v})} 
+              onChange={(v: string) => setFormData({...formData, firstName: v})} 
             />
             <InputGroup 
               icon={<User size={18} />} 
               placeholder="የአባት ስም" 
               value={formData.lastName} 
-              onChange={(v) => setFormData({...formData, lastName: v})} 
+              onChange={(v: string) => setFormData({...formData, lastName: v})} 
             />
           </div>
 
@@ -65,7 +74,7 @@ export default function RegisterPage() {
             type="tel" 
             placeholder="ስልክ ቁጥር" 
             value={formData.phoneNumber} 
-            onChange={(v) => setFormData({...formData, phoneNumber: v})} 
+            onChange={(v: string) => setFormData({...formData, phoneNumber: v})} 
           />
 
           <InputGroup 
@@ -73,7 +82,7 @@ export default function RegisterPage() {
             type="email" 
             placeholder="ኢሜል" 
             value={formData.email} 
-            onChange={(v) => setFormData({...formData, email: v})} 
+            onChange={(v: string) => setFormData({...formData, email: v})} 
           />
 
           <InputGroup 
@@ -81,7 +90,7 @@ export default function RegisterPage() {
             type="password" 
             placeholder="ፓስወርድ" 
             value={formData.password} 
-            onChange={(v) => setFormData({...formData, password: v})} 
+            onChange={(v: string) => setFormData({...formData, password: v})} 
           />
 
           <button
@@ -105,7 +114,8 @@ export default function RegisterPage() {
   );
 }
 
-function InputGroup({ icon, type = "text", placeholder, value, onChange }: any) {
+// እዚህ ጋር Props በትክክል ተገልጸዋል
+function InputGroup({ icon, type = "text", placeholder, value, onChange }: InputGroupProps) {
   return (
     <div className="relative">
       <div className="absolute left-4 top-4 text-gray-400">{icon}</div>
