@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import heroPhoto from "@/public/digital-banking.png";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -24,19 +26,20 @@ export default function LandingPage() {
       <Navbar />
 
       {/* 1. Hero Section */}
-      <section className="relative px-6 pt-20 pb-32 overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <section className="relative overflow-hidden bg-linear-to-br from-white via-white to-blue-50 px-6 py-12 lg:py-24">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-9 lg:gap-12 items-center">
           <div className="z-10">
-            <span className="inline-block px-4 py-2 rounded-full bg-blue-100 text-blue-600 text-xs font-bold uppercase tracking-widest mb-6 animate-bounce">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-600 text-xs font-bold uppercase tracking-widest mb-6">
+              <span aria-hidden="true" className="size-2 rounded-full bg-accent ring-1 ring-blue-600/20" />
               የወደፊቱ ቁጠባ እዚህ ይጀምራል
             </span>
-            <h1 className="text-6xl md:text-8xl font-black text-gray-900 leading-[0.9] tracking-tighter">
+            <h1 className="text-[clamp(1.75rem,10vw,4.5rem)] lg:text-[clamp(3rem,5.2vw,4.5rem)] font-black text-gray-900 leading-[1.14] tracking-tight">
               እቁብን በዲጂታል <br /> <span className="text-blue-600">ያጣጥሙ።</span>
             </h1>
-            <p className="mt-8 text-xl text-gray-500 max-w-lg leading-relaxed">
+            <p className="mt-6 text-base sm:text-xl text-gray-600 max-w-lg leading-relaxed">
               ከጓደኞችዎ እና ከቤተሰብዎ ጋር ደህንነቱ በተጠበቀ ሁኔታ ይቆጥቡ። በቻፓ (Chapa) የተደገፈ ፈጣን ክፍያ እና ግልጽ የእጣ አወጣጥ ሲስተም።
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row gap-4">
+            <div className="mt-8 flex flex-col sm:flex-row gap-4">
               <button 
                 onClick={() => router.push("/register")}
                 className="px-10 py-5 bg-blue-600 text-white rounded-2xl font-bold text-lg hover:bg-blue-700 transition-all shadow-2xl shadow-blue-200 flex items-center justify-center gap-2 group"
@@ -45,13 +48,14 @@ export default function LandingPage() {
               </button>
             </div>
           </div>
-          <div className="relative">
-            <div className="absolute -top-20 -right-20 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-50"></div>
-            {/* ያንተ ፎቶ እዚህ ገብቷል */}
-            <img 
-              src="/digital-banking.png" 
-              alt="Digital Banking" 
-              className="relative z-10 w-full h-auto rounded-[40px] shadow-2xl transform hover:scale-105 transition duration-700"
+          <div className="rounded-[28px] bg-blue-100 p-1.5 shadow-xl shadow-blue-600/15 sm:rounded-[40px] sm:p-2">
+            <Image
+              src={heroPhoto}
+              alt="የዲጂታል እቁብ መተግበሪያን በስልኩ የሚያሳይ ወጣት"
+              preload
+              placeholder="blur"
+              sizes="(min-width: 1328px) 600px, (min-width: 1024px) calc(50vw - 64px), calc(100vw - 60px)"
+              className="h-auto w-full rounded-[22px] sm:rounded-[32px]"
             />
           </div>
         </div>
