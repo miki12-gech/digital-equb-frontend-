@@ -3,161 +3,97 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/axios";
-import { ArrowLeft, LayoutGrid, DollarSign, Users, Calendar, Info, Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/Language";
+import { BackToGroups, Frequency } from "@/components/Groups";
 
 export default function CreateEqubPage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    amountPerRound: "",
-    maxMembers: "",
-    equbType: "WEEKLY",
-    startDate: "",
-  });
-  const [loading, setLoading] = useState(false);
+  const { t } = useLanguage();
   const router = useRouter();
+  const [state, setState] = useState<"idle" | "busy" | "failed" | "created">("idle");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const createdByUserId = Number(localStorage.getItem("userId"));
+    if (!createdByUserId || !localStorage.getItem("token")) return router.replace("/login");
+    if (state === "busy") return;
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    setState("busy");
     try {
-      const userId = localStorage.getItem("userId");
-      const requestBody = {
-        ...formData,
-        amountPerRound: parseFloat(formData.amountPerRound),
-        maxMembers: parseInt(formData.maxMembers),
-        createdByUserId: parseInt(userId || "0"),
-      };
-
-      await api.post("/api/equb/create", requestBody);
-      alert("እቁቡ በትክክል ተፈጥሯል!");
-      router.push("/dashboard");
-    } catch (err: any) {
-      alert(err.response?.data?.message || "እቁብ መፍጠር አልተቻለም");
-    } finally {
-      setLoading(false);
+      await api.post("/api/equb/create", {
+        ...fields,
+        createdByUserId,
+        amountPerRound: Number(fields.amountPerRound),
+        maxMembers: Number(fields.maxMembers),
+      });
+      setState("created");
+    } catch {
+      setState("failed");
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <div className="max-w-2xl mx-auto">
-        <button onClick={() => router.back()} className="mb-6 flex items-center text-blue-600 hover:underline font-medium">
-          <ArrowLeft className="mr-2 h-5 w-5" /> ተመለስ
-        </button>
-
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 md:p-12">
-          <div className="mb-10">
-            <h1 className="text-3xl font-bold text-gray-900">አዲስ እቁብ ይፍጠሩ</h1>
-            <p className="text-gray-500 mt-2">የእቁቡን ዝርዝር መረጃዎች እዚህ ያስገቡ።</p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* የእቁብ ስም */}
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">የእቁብ ስም</label>
-              <div className="relative">
-                <LayoutGrid className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
+    <div className="mx-auto max-w-2xl px-4 py-8">
+      <BackToGroups />
+      <div className="panel">
+        {state === "created" ? (
+          <p role="status">
+            {t("እቁቡ ተፈጥሯል። የአስተዳዳሪውን ይሁንታ ይጠብቁ።", "Your group has been created and is awaiting approval.")}
+          </p>
+        ) : (
+          <>
+            <h1 className="mb-7 text-3xl font-bold">{t("አዲስ እቁብ", "New group")}</h1>
+            <form method="post" onSubmit={submit} className="grid gap-5 text-sm font-semibold sm:grid-cols-2">
+              <label className="sm:col-span-2">
+                {t("የእቁብ ስም", "Group name")}
+                <input className="field mt-2" name="name" required pattern=".*\S.*" />
+              </label>
+              <label className="sm:col-span-2">
+                {t("መግለጫ (አማራጭ)", "Description (optional)")}
+                <textarea className="field mt-2" name="description" rows={3} />
+              </label>
+              <label>
+                {t("የየዙሩ መዋጮ (ብር)", "Contribution per round (ETB)")}
                 <input
-                  type="text"
+                  className="field mt-2"
+                  name="amountPerRound"
+                  type="number"
+                  min="100"
+                  step="0.01"
                   required
-                  className="w-full rounded-2xl border border-gray-200 p-3.5 pl-12 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                  placeholder="ምሳሌ፡ የሰፈር ጓደኞች እቁብ"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
-              </div>
-            </div>
-
-            {/* መግለጫ */}
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">መግለጫ (Description)</label>
-              <div className="relative">
-                <Info className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
-                <textarea
-                  className="w-full rounded-2xl border border-gray-200 p-3.5 pl-12 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                  placeholder="ስለ እቁቡ አጭር መግለጫ..."
-                  rows={3}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* የመዋጮ መጠን */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">የመዋጮ መጠን (ETB)</label>
-                <div className="relative">
-                  <DollarSign className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
-                  <input
-                    type="number"
-                    required
-                    className="w-full rounded-2xl border border-gray-200 p-3.5 pl-12 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                    placeholder="1000"
-                    value={formData.amountPerRound}
-                    onChange={(e) => setFormData({ ...formData, amountPerRound: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              {/* የአባላት ብዛት */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">ከፍተኛ የአባላት ብዛት</label>
-                <div className="relative">
-                  <Users className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
-                  <input
-                    type="number"
-                    required
-                    className="w-full rounded-2xl border border-gray-200 p-3.5 pl-12 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                    placeholder="10"
-                    value={formData.maxMembers}
-                    onChange={(e) => setFormData({ ...formData, maxMembers: e.target.value })}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* የእቁብ አይነት */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">የእቁብ አይነት</label>
-                <div className="relative">
-                  <Calendar className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
-                  <select
-                    className="w-full rounded-2xl border border-gray-200 p-3.5 pl-12 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition appearance-none bg-white"
-                    value={formData.equbType}
-                    onChange={(e) => setFormData({ ...formData, equbType: e.target.value })}
-                  > <option value="DAILY">የ እንድ ቀን (Daily)</option>
-                    <option value="WEEKLY">ሳምንታዊ (Weekly)</option>
-                    <option value="MONTHLY">ወርሃዊ (Monthly)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* የሚጀመርበት ቀን */}
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">የመጀመሪያ ዙር ቀን</label>
-                <input
-                  type="date"
-                  required
-                  className="w-full rounded-2xl border border-gray-200 p-3.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                  value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-8 rounded-2xl bg-blue-600 py-4 text-white font-bold text-lg hover:bg-blue-700 transition shadow-xl shadow-blue-100 flex items-center justify-center gap-2 disabled:bg-gray-300"
-            >
-              {loading ? <Loader2 className="animate-spin" /> : "እቁቡን ፍጠር"}
-            </button>
-          </form>
-        </div>
+                <span className="mt-1 block text-xs font-normal text-gray-600">
+                  {t("ቢያንስ 100 ብር", "Minimum 100 ETB")}
+                </span>
+              </label>
+              <label>
+                {t("የአባላት ገደብ", "Member limit")}
+                <input className="field mt-2" type="number" min="2" name="maxMembers" required />
+              </label>
+              <label>
+                {t("የክፍያ ጊዜ", "Payment schedule")}
+                <select className="field mt-2" name="equbType" defaultValue="WEEKLY">
+                  {(["DAILY", "WEEKLY", "MONTHLY"] as const).map((type) => (
+                    <option key={type} value={type}>
+                      <Frequency type={type} />
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t("የመጀመሪያ ዙር ቀን", "First round date")}
+                <input className="field mt-2" type="date" name="startDate" required />
+              </label>
+              {state === "failed" && (
+                <p role="alert" className="text-red-700 sm:col-span-2">
+                  {t("እቁቡን መፍጠር አልተቻለም።", "Couldn’t create this group. Check your details and retry.")}
+                </p>
+              )}
+              <button className="primary sm:col-span-2" disabled={state === "busy"}>
+                {state === "busy" ? t("በመፍጠር ላይ…", "Creating…") : t("እቁብ ይፍጠሩ", "Create group")}
+              </button>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );

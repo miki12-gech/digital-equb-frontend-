@@ -1,212 +1,154 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
+import { use, useCallback, useState } from "react";
 import api from "@/lib/axios";
-import { 
-  Users, 
-  Calendar, 
-  DollarSign, 
-  CheckCircle, 
-  ArrowLeft, 
-  Loader2, 
-  AlertCircle, 
-  Wallet, 
-  History,
-  UserCheck,
-  Lock
-} from "lucide-react";
+import type { Details } from "@/lib/equb";
+import { BackToGroups, Frequency, Metric, RequestState, Status, useGroupData } from "@/components/Groups";
+import { useLanguage } from "@/components/Language";
 import MiniFooter from "@/components/MiniFooter";
 
 export default function EqubDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const [equb, setEqub] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [joining, setJoining] = useState(false);
-  const router = useRouter();
-
-  useEffect(() => {
-    fetchEqubDetails();
-  }, [id]);
-
-  const fetchEqubDetails = async () => {
-    try {
-      const userId = localStorage.getItem("userId");
-      const response = await api.get(`/api/equbs/${id}/details?userId=${userId}`);
-      setEqub(response.data);
-    } catch (err) {
-      console.error("መረጃውን ማምጣት አልተቻለም");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleJoin = async () => {
-    setJoining(true);
-    try {
-      const userId = localStorage.getItem("userId");
-      await api.post("/api/equbs/join", { userId, equbGroupId: id });
-      alert("እቁቡን በትክክል ተቀላቅለዋል!");
-      fetchEqubDetails();
-    } catch (err: any) {
-      alert(err.response?.data?.message || "መቀላቀል አልተቻለም");
-    } finally {
-      setJoining(false);
-    }
-  };
-
-  const handlePayment = async () => {
-    try {
-      const userId = localStorage.getItem("userId");
-      const response = await api.post("/api/equb/pay/initiate", { userId, equbGroupId: id });
-      window.location.href = response.data;
-    } catch (err: any) {
-      alert(err.response?.data?.message || "የክፍያ ሊንክ ማመንጨት አልተቻለም");
-    }
-  };
-
-  if (loading) return (
-    <div className="flex h-screen items-center justify-center">
-      <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-    </div>
-  );
-
-  const userId = localStorage.getItem("userId");
-  const isMember = equb?.members?.some((m: any) => m.user.id == userId);
-  const myMemberInfo = equb?.members?.find((m: any) => m.user.id == userId);
-  const hasPaid = equb?.hasPaidNextRound;
-  const status = equb?.groupInfo?.status;
-
-  return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <button onClick={() => router.push("/dashboard")} className="mb-6 flex items-center text-blue-600 hover:underline font-medium">
-        <ArrowLeft className="mr-2 h-5 w-5" /> ወደ ዳሽቦርድ ተመለስ
-      </button>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100">
-            <div className="flex justify-between items-start">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">{equb?.groupInfo?.name}</h1>
-                <div className="mt-2 flex items-center gap-2 text-gray-500 text-sm">
-                  <UserCheck size={16} className="text-green-600" />
-                  <span>የፈጠረው፡ <b>{equb?.groupInfo?.createdBy?.firstName} {equb?.groupInfo?.createdBy?.lastName}</b></span>
-                </div>
-              </div>
-              <span className={`rounded-full px-4 py-1 text-sm font-bold ${
-                status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 
-                status === 'OPEN' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'
-              }`}>
-                {status}
-              </span>
-            </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-              <StatCard icon={<DollarSign />} label="መዋጮ" value={`${equb?.groupInfo?.amountPerRound} ETB`} color="blue" />
-              <StatCard icon={<Users />} label="አባላት" value={`${equb?.members?.length} / ${equb?.groupInfo?.maxMembers}`} color="purple" />
-              <StatCard icon={<Calendar />} label="አይነት" value={equb?.groupInfo?.equbType} color="orange" />
-              <StatCard icon={<CheckCircle />} label="ዙር" value={`#${equb?.groupInfo?.currentRound}`} color="green" />
-            </div>
-
-            <div className="mt-8">
-              {isMember ? (
-                <div className="space-y-4">
-                  {hasPaid ? (
-                    <div className="w-full rounded-2xl bg-green-50 py-4 text-green-600 font-bold text-lg border border-green-200 flex items-center justify-center gap-2">
-                      <CheckCircle size={20} /> ለዙር {equb?.groupInfo?.currentRound + 1} ከፍለዋል
-                    </div>
-                  ) : (
-                    <button onClick={handlePayment} className="w-full rounded-2xl bg-blue-600 py-4 text-white font-bold text-lg hover:bg-blue-700 transition shadow-xl flex items-center justify-center gap-2">
-                      <Wallet size={20} /> ለዙር {equb?.groupInfo?.currentRound + 1} ይክፈሉ
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <button 
-                  onClick={handleJoin} 
-                  disabled={joining || status === 'PENDING' || equb?.members?.length >= equb?.groupInfo?.maxMembers}
-                  className={`w-full rounded-2xl py-4 text-white font-bold text-lg transition flex items-center justify-center gap-2 ${
-                    status === 'PENDING' ? 'bg-gray-400 cursor-not-allowed' : 'bg-gray-900 hover:bg-black'
-                  }`}
-                >
-                  {status === 'PENDING' ? (
-                    <><Lock size={20} /> በአድሚን መጽደቅ አለበት</>
-                  ) : joining ? (
-                    "በመቀላቀል ላይ..."
-                  ) : (
-                    "እቁቡን ተቀላቀል"
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Members List */}
-          <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100">
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-              <Users size={20} className="text-blue-600" /> የእቁብ አባላት
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {equb?.members?.map((member: any) => (
-                <div key={member.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white">
-                      {member.user.firstName[0]}
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-800">{member.user.firstName} {member.user.lastName}</p>
-                    </div>
-                  </div>
-                  {member.hasWon && <span className="text-[10px] font-bold bg-green-600 text-white px-2 py-1 rounded-full uppercase">አሸናፊ</span>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* History Section */}
-        <div className="rounded-3xl bg-white p-8 shadow-sm border border-gray-100 h-fit">
-          <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <History size={20} className="text-blue-600" /> የእጣ ታሪክ
-          </h2>
-          <div className="space-y-6">
-            {equb?.history?.length > 0 ? (
-              equb.history.map((round: any) => (
-                <div key={round.id} className="flex gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">{round.roundNumber}</div>
-                    <div className="w-0.5 h-full bg-gray-100"></div>
-                  </div>
-                  <div className="pb-6">
-                    <p className="text-sm font-bold text-gray-900">ዙር {round.roundNumber} አሸናፊ</p>
-                    <p className="text-blue-600 font-medium">{round.winner.firstName}</p>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-gray-400 text-sm text-center py-10">ገና እጣ አልወጣም።</p>
-            )}
-          </div>
-        </div>
-      </div>
-      <MiniFooter />
-    </div>
-  );
+  return <GroupDetails id={id} key={id} />;
 }
 
-function StatCard({ icon, label, value, color }: any) {
-  const colors: any = {
-    blue: "bg-blue-50 text-blue-600",
-    purple: "bg-purple-50 text-purple-600",
-    orange: "bg-orange-50 text-orange-600",
-    green: "bg-green-50 text-green-600",
-  };
+function GroupDetails({ id }: { id: string }) {
+  const { t } = useLanguage();
+  const load = useCallback(
+    async (userId: string) => {
+      if (!/^\d+$/.test(id)) throw new Error("Invalid group");
+      const { data } = await api.get<Details>(`/api/equbs/${id}/details`, { params: { userId } });
+      if (!data.groupInfo || !Array.isArray(data.members) || !Array.isArray(data.history))
+        throw new Error("Invalid group data");
+      return data;
+    },
+    [id],
+  );
+  const { result, error, reload } = useGroupData(load);
+  const [action, setAction] = useState<"busy" | "failed" | "idle" | "joined">("idle");
+  if (!result || error) return <RequestState error={error} reload={reload} />;
+  const { data, userId } = result;
+  const { groupInfo: group, members, history, hasPaidNextRound } = data;
+  const member = members.some((m) => String(m.user.id) === userId);
+  const full = members.length >= group.maxMembers;
+  const round = group.currentRound + 1;
+
+  async function submit() {
+    if (action === "busy") return;
+    setAction("busy");
+    try {
+      const body = { userId, equbGroupId: id };
+      if (member) {
+        const response = await api.post<string>("/api/equb/pay/initiate", body);
+        const checkout = new URL(response.data);
+        if (
+          checkout.protocol !== "https:" ||
+          !(checkout.hostname === "chapa.co" || checkout.hostname.endsWith(".chapa.co"))
+        )
+          throw new Error("Invalid checkout");
+        window.location.assign(checkout.href);
+      } else {
+        await api.post("/api/equbs/join", body);
+        setAction("joined");
+        reload();
+      }
+    } catch {
+      setAction("failed");
+    }
+  }
+
   return (
-    <div className={`flex flex-col items-center p-4 rounded-2xl ${colors[color]}`}>
-      <div className="mb-2">{icon}</div>
-      <span className="text-[10px] uppercase font-bold opacity-60">{label}</span>
-      <span className="font-extrabold text-sm">{value}</span>
+    <div className="shell py-8">
+      <BackToGroups />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <section className="panel">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-3xl font-bold">{group.name}</h1>
+              <Status status={group.status} />
+            </div>
+            {group.createdBy && (
+              <p className="mt-2 text-gray-600">
+                {t("ያቋቋሙት", "Created by")} {group.createdBy.firstName} {group.createdBy.lastName}
+              </p>
+            )}
+            {group.description && <p className="mt-4">{group.description}</p>}
+            <dl className="my-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+              <Metric
+                label={t("መዋጮ", "Contribution")}
+                value={group.amountPerRound.toLocaleString() + " ETB"}
+              />
+              <Metric label={t("አባላት", "Members")} value={members.length + " / " + group.maxMembers} />
+              <Metric label={t("የክፍያ ጊዜ", "Schedule")} value={<Frequency type={group.equbType} />} />
+              <Metric label={t("ያለቁ ዙሮች", "Rounds completed")} value={group.currentRound} />
+            </dl>
+            {action === "joined" && (
+              <p role="status" className="mb-4 text-green-800">
+                {t("እቁቡን ተቀላቅለዋል።", "You joined this group.")}
+              </p>
+            )}
+            {group.status === "COMPLETED" ? (
+              <p>{t("እቁቡ ተጠናቋል።", "This group has finished.")}</p>
+            ) : member && hasPaidNextRound ? (
+              <p className="font-bold text-green-800">{t(`ለዙር ${round} ከፍለዋል።`, `Round ${round} paid.`)}</p>
+            ) : !member && (group.status !== "OPEN" || full) ? (
+              <p>
+                {full
+                  ? t("እቁቡ ሞልቷል።", "This group is full.")
+                  : t("እቁቡ ለአዲስ አባላት ክፍት አይደለም።", "This group is closed to new members.")}
+              </p>
+            ) : (
+              <button className="primary w-full" onClick={submit} disabled={action === "busy"}>
+                {action === "busy"
+                  ? t("ይጠብቁ…", "Please wait…")
+                  : member
+                    ? t(`ለዙር ${round} ይክፈሉ`, `Pay for round ${round}`)
+                    : t("እቁቡን ይቀላቀሉ", "Join group")}
+              </button>
+            )}
+            {action === "failed" && (
+              <p role="alert" className="mt-4 text-red-700">
+                {member
+                  ? t("የክፍያ ገጹን መክፈት አልተቻለም።", "Couldn’t open checkout.")
+                  : t("እቁቡን መቀላቀል አልተቻለም።", "Couldn’t join this group.")}
+              </p>
+            )}
+          </section>
+          <section className="panel">
+            <h2 className="mb-4 text-xl font-bold">{t("የእቁብ አባላት", "Members")}</h2>
+            {!members.length && <p>{t("ገና አባል የለም።", "No members yet.")}</p>}
+            <ul className="divide-y divide-blue-100">
+              {members.map((m) => (
+                <li className="flex items-center justify-between gap-3 py-3" key={m.id}>
+                  <span>
+                    {m.user.firstName} {m.user.lastName}
+                  </span>
+                  {m.hasWon && (
+                    <span className="rounded-lg bg-green-50 px-3 py-1 text-sm text-green-800">
+                      {t("ዕጣ የወጣላቸው", "Drawn")}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <section className="panel">
+          <h2 className="mb-4 text-xl font-bold">{t("የዕጣ ታሪክ", "Draw history")}</h2>
+          {!history.length && <p className="text-gray-600">{t("ገና ዕጣ አልወጣም።", "No draws yet.")}</p>}
+          <ol className="divide-y divide-blue-100">
+            {history.map((r) => (
+              <li key={r.id} className="flex flex-wrap justify-between gap-2 py-3">
+                <span>
+                  {t("ዙር", "Round")} {r.roundNumber}
+                </span>
+                <strong>{r.winner.firstName}</strong>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+      <MiniFooter />
     </div>
   );
 }
