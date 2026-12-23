@@ -60,7 +60,7 @@ export default function DashboardPage() {
       <nav className="flex items-center justify-between bg-white px-6 py-4 border-b border-gray-200 sticky top-0 z-10">
         <div className="flex items-center gap-2">
           <div className="bg-blue-600 p-2 rounded-lg">
-            <Wallet className="text-white" size={24} />
+            <Wallet className="text-accent" size={24} />
           </div>
           <h1 className="text-xl font-bold text-gray-900 tracking-tight">Digital Equb</h1>
         </div>

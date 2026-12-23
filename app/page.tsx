@@ -27,7 +27,7 @@ export default function LandingPage() {
       <section className="relative px-6 pt-20 pb-32 overflow-hidden">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="z-10">
-            <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-600 text-xs font-bold uppercase tracking-widest mb-6 animate-bounce">
+            <span className="inline-block px-4 py-2 rounded-full bg-blue-100 text-blue-600 text-xs font-bold uppercase tracking-widest mb-6 animate-bounce">
               የወደፊቱ ቁጠባ እዚህ ይጀምራል
             </span>
             <h1 className="text-6xl md:text-8xl font-black text-gray-900 leading-[0.9] tracking-tighter">
@@ -41,7 +41,7 @@ export default function LandingPage() {
                 onClick={() => router.push("/register")}
                 className="px-10 py-5 bg-blue-600 text-white rounded-2xl font-bold text-lg hover:bg-blue-700 transition-all shadow-2xl shadow-blue-200 flex items-center justify-center gap-2 group"
               >
-                አሁኑኑ ይጀምሩ <ArrowRight className="group-hover:translate-x-1 transition-transform" />
+                አሁኑኑ ይጀምሩ <ArrowRight className="text-accent group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function LandingPage() {
           </p>
           <button 
             onClick={() => router.push("/register")}
-            className="px-16 py-6 bg-white text-blue-600 rounded-3xl font-black text-2xl hover:scale-105 transition-all shadow-xl relative z-10"
+            className="px-16 py-6 bg-accent text-gray-900 rounded-3xl font-black text-2xl hover:scale-105 transition-all shadow-xl relative z-10"
           >
             አሁኑኑ ይጀምሩ
           </button>
@@ -181,8 +181,8 @@ export default function LandingPage() {
 function StatItem({ label, value }: any) {
   return (
     <div className="group">
-      <p className="text-5xl font-black text-white mb-3 group-hover:text-blue-400 transition-colors">{value}</p>
-      <p className="text-gray-400 text-sm uppercase tracking-[0.2em] font-bold">{label}</p>
+      <p className="text-5xl font-black text-white mb-3 group-hover:text-accent transition-colors">{value}</p>
+      <p className="text-blue-100 text-sm uppercase tracking-[0.2em] font-bold">{label}</p>
     </div>
   );
 }
@@ -200,7 +200,7 @@ function FeatureCard({ icon, title, desc }: any) {
 function StepItem({ number, title, desc }: any) {
   return (
     <div className="flex gap-8 group">
-      <span className="text-7xl font-black text-blue-100 group-hover:text-blue-200 transition-colors">{number}</span>
+      <span className="text-7xl font-black text-blue-500 group-hover:text-blue-600 transition-colors">{number}</span>
       <div>
         <h4 className="text-2xl font-bold text-gray-900 mb-3">{title}</h4>
         <p className="text-gray-500 text-lg leading-relaxed">{desc}</p>
